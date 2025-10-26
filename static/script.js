@@ -1,0 +1,6 @@
+const dropArea=document.getElementById('drop-area');const fileElem=document.getElementById('fileElem');const preview=document.getElementById('preview');const previewImg=document.getElementById('preview-img');const captionText=document.getElementById('caption-text');const loader=document.getElementById('loader');
+['dragenter','dragover','dragleave','drop'].forEach(evt=>{dropArea.addEventListener(evt,e=>e.preventDefault());});
+dropArea.addEventListener('drop',async(e)=>{const dt=e.dataTransfer;if(!dt.files||dt.files.length===0)return;handleFile(dt.files[0]);});
+dropArea.addEventListener('click',()=>fileElem.click());
+fileElem.addEventListener('change',(e)=>{if(e.target.files&&e.target.files[0])handleFile(e.target.files[0]);});
+async function handleFile(file){if(!file.type.startsWith('image/'))return alert('Please upload an image.');const url=URL.createObjectURL(file);previewImg.src=url;preview.classList.remove('hidden');captionText.textContent='—';loader.classList.remove('hidden');try{const fd=new FormData();fd.append('image',file);const res=await fetch('/api/caption',{method:'POST',body:fd});const data=await res.json();if(res.ok){captionText.textContent=data.caption;}else{captionText.textContent='Error: '+(data.error||'Unknown');}}catch(err){captionText.textContent='Network error';}finally{loader.classList.add('hidden');}}

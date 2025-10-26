@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Image Caption Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  /* ---------- Body & Background ---------- */
+  body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #ff9a9e, #fad0c4, #a1c4fd, #c2e9fb);
+    background-size: 400% 400%;
+    animation: gradientShift 20s ease infinite;
+    overflow: hidden;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  @keyframes gradientShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  /* ---------- Floating Bubbles ---------- */
+  .bubble {
+    position: fixed;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.7);
+    pointer-events: none;
+    animation: rise linear infinite;
+    z-index: 1;
+  }
+
+  @keyframes rise {
+    0% { transform: translateY(100vh) scale(0); opacity: 0; }
+    10% { opacity: 0.7; }
+    50% { opacity: 0.8; }
+    100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+  }
+
+  /* ---------- Floating Abstract Shapes ---------- */
+  .shape {
+    position: fixed;
+    opacity: 0.4;
+    pointer-events: none;
+    z-index: 1;
+    animation: floatShape linear infinite;
+  }
+
+  @keyframes floatShape {
+    0%,100% { transform: translateY(0px) rotate(0deg);}
+    50% { transform: translateY(-80px) rotate(180deg);}
+  }
+
+  /* ---------- Card Container ---------- */
+  .card {
+    background: linear-gradient(145deg, #ff4b5c, #ff1e3c);
+    border-radius: 20px;
+    padding: 2rem;
+    max-width: 500px;
+    width: 90%;
+    margin: 2rem auto; /* center horizontally, allow scroll vertically */
+    box-shadow: 0 15px 50px rgba(0,0,0,0.3);
+    text-align: center;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ---------- 3D Text Effects ---------- */
+  h1 {
+    font-size: 2rem;
+    color: #fff;
+    margin-bottom: 0.5rem;
+    text-shadow: 2px 2px 0 #ffb3b3, 3px 3px 5px rgba(0,0,0,0.3);
+  }
+
+  p.subtitle {
+    color: #ffe6e6;
+    font-size: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  /* ---------- Upload Area ---------- */
+  .drop-area {
+    border: 2px dashed #fff;
+    border-radius: 15px;
+    padding: 1.5rem;
+    background: rgba(255,255,255,0.1);
+    cursor: pointer;
+    color: #fff;
+    transition: background 0.3s, border-color 0.3s;
+  }
+  .drop-area:hover {
+    background: rgba(255,255,255,0.2);
+    border-color: #ffe6e6;
+  }
+
+  .btn {
+    background: #fff;
+    color: #ff1e3c;
+    padding: 0.5rem 1.2rem;
+    border-radius: 8px;
+    margin-top: 0.8rem;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .btn:hover { background: #ffe6e6; }
+
+  /* ---------- Preview & Caption ---------- */
+  .preview {
+    margin-top: 1rem;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+  }
+  .preview img {
+    max-width: 100%;
+    border-radius: 15px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+  }
+  .caption-box {
+    margin-top: 0.8rem;
+    padding: 0.8rem 1rem;
+    background: rgba(255,255,255,0.9);
+    border-left: 5px solid #fff;
+    border-radius: 10px;
+    text-align: left;
+    font-size: 1rem;
+    color: #333;
+    width: 100%;
+  }
+  .caption-box h3 {
+    margin-bottom: 0.3rem;
+    color: #ff1e3c;
+  }
+
+  /* ---------- Loader ---------- */
+  .loader {
+    margin-top: 0.8rem;
+    font-style: italic;
+    color: #fff;
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<!-- Floating bubbles and shapes -->
+<script>
+  const body = document.body;
+
+  // Bubbles
+  for(let i=0;i<30;i++){
+    const bubble = document.createElement('div');
+    bubble.className='bubble';
+    const size = Math.random()*40 + 15;
+    bubble.style.width = bubble.style.height = size+'px';
+    bubble.style.left = Math.random()*100+'vw';
+    bubble.style.animationDuration = (Math.random()*10+5)+'s';
+    body.appendChild(bubble);
+  }
+
+  // Shapes
+  for(let i=0;i<12;i++){
+    const shape = document.createElement('div');
+    shape.className='shape';
+    const type = Math.floor(Math.random()*3);
+    const size = Math.random()*50+15;
+    shape.style.width = shape.style.height = size+'px';
+    shape.style.left = Math.random()*100+'vw';
+    shape.style.top = Math.random()*100+'vh';
+    shape.style.background = ['#ff6a6a','#6aff95','#6a5cff'][Math.floor(Math.random()*3)];
+    shape.style.borderRadius = type===0?'50%':'0%';
+    if(type===2){
+      shape.style.width = 0;
+      shape.style.height = 0;
+      shape.style.borderLeft = size/2+'px solid transparent';
+      shape.style.borderRight = size/2+'px solid transparent';
+      shape.style.borderBottom = size+'px solid ' + ['#ff6a6a','#6aff95','#6a5cff'][Math.floor(Math.random()*3)];
+      shape.style.background='transparent';
+    }
+    shape.style.animationDuration = (Math.random()*15+5)+'s';
+    body.appendChild(shape);
+  }
+</script>
+
+<div class="card">
+  <h1>🖼️ Image Caption Generator</h1>
+  <p class="subtitle">Upload an image to get a caption instantly!</p>
+
+  <div id="drop-area" class="drop-area">
+    <p>Drag & drop an image here, or</p>
+    <label class="btn">Browse
+      <input id="fileElem" type="file" accept="image/*" style="display:none">
+    </label>
+  </div>
+
+  <div id="preview" class="preview">
+    <img id="preview-img" src="" alt="preview">
+    <div class="caption-box">
+      <h3>Generated Caption:</h3>
+      <p id="caption-text">—</p>
+    </div>
+  </div>
+
+  <div id="loader" class="loader">✨ Generating caption...</div>
+</div>
+
+<script>
+const fileElem = document.getElementById("fileElem");
+const dropArea = document.getElementById("drop-area");
+const preview = document.getElementById("preview");
+const previewImg = document.getElementById("preview-img");
+const captionText = document.getElementById("caption-text");
+const loader = document.getElementById("loader");
+
+dropArea.addEventListener("click", () => fileElem.click());
+fileElem.addEventListener("change", handleFiles);
+
+function handleFiles() {
+  const file = this.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    previewImg.src = e.target.result;
+    preview.style.display = "flex";
+    loader.style.display = "block";
+
+    const formData = new FormData();
+    formData.append('image', file);
+
+    fetch('/api/caption', {
+      method: 'POST',
+      body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+      loader.style.display = "none";
+      if (data.caption) captionText.textContent = data.caption;
+      else if (data.error) captionText.textContent = "Error: "+data.error;
+    })
+    .catch(err => {
+      loader.style.display = "none";
+      captionText.textContent = "Error: "+err;
+    });
+  };
+  reader.readAsDataURL(file);
+}
+</script>
+
+</body>
+</html>
